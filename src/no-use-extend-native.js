@@ -81,6 +81,11 @@ const isUnkownGettSetterOrJsTypeExpressed = (jsType, propertyName, usageType) =>
     !isProtoProp(jsType, propertyName) && !isObjProp(jsType, propertyName)
 }
 
+// RegExp.escape is static and isn't in is-obj-prop's built-in list yet.
+const isRegExpEscape = node =>
+  node.object.type === 'Identifier' && node.object.name === 'RegExp' &&
+  (node.property.name === 'escape' || node.property.value === 'escape')
+
 /**
  * Determine if a jsType's usage of propertyName is valid
  * @param {String} jsType - the JS type to validate
@@ -123,6 +128,10 @@ export default {
            * so ignore false positives by not performing any checks
            */
 
+          return
+        }
+
+        if (isRegExpEscape(node)) {
           return
         }
 
